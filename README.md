@@ -55,3 +55,7 @@ Customer and administrator tokens stay in memory and are never written to browse
 The app calls the API under `/restaurants/1`. Requests and responses are JSON, typed by hand in `src/main.ts`, so keep them in step with the API. Two limits are duplicated on both sides: a table seats at most 8 (`maxTableCapacity`), and a party is at most 20 (`maxParty`).
 
 Messages from the API, such as error details and AI failures, are shown in English in both languages.
+
+## Documentation
+
+[Architecture decision records](docs/adr/README.md) for the web app: the standard plan view ([0008](docs/adr/0008-standardised-floor-plan-view.md), [0009](docs/adr/0009-standard-plan-keeps-drawn-positions.md), [0010](docs/adr/0010-standard-plan-matches-drawing-size.md)), [editor undo (0019)](docs/adr/0019-editor-undo.md) and the [English and Japanese UI (0020)](docs/adr/0020-english-and-japanese-ui.md). Product-wide records, the roadmap and phase notes are in the API repository.
