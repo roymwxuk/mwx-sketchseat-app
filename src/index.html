@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SketchSeat</title>
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/logo-mwx.webp">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/main.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><img class="brand-logo" src="/logo-mwx.webp" alt="" width="32" height="32">SketchSeat</a>
+    <nav aria-label="Views" data-i18n-aria-label="nav.aria">
+      <a href="#booking" id="booking-link" aria-current="page" data-i18n="nav.booking">Book a table</a>
+      <a href="#staff" id="staff-link" data-i18n="nav.staff">Staff reservations</a>
+      <a href="#editor" id="editor-link" data-i18n="nav.editor">Floor plan editor</a>
+    </nav>
+    <button id="demo-reset" class="demo-reset" type="button" data-i18n="demo.reset">DEMO: Reset Data</button>
+    <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria-label="lang.aria">
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="ja" lang="ja" aria-pressed="false">日本語</button>
+    </div>
+  </header>
+  <main>
+    <section id="booking">
+      <h1 id="booking-title">Book a table</h1>
+      <p id="restaurant"></p>
+      <div class="booking-grid">
+        <div class="booking-map">
+          <div class="view-toggle" id="view-toggle" role="group" aria-label="Map view" data-i18n-aria-label="view.aria" hidden>
+            <button id="view-plan" type="button" aria-pressed="true" data-i18n="view.plan">Standard plan</button>
+            <button id="view-drawing" type="button" aria-pressed="false" data-i18n="view.drawing">Original drawing</button>
+          </div>
+          <div class="map" id="customer-map" hidden>
+            <img id="published-image" alt="Published restaurant floor plan" data-i18n-alt="map.publishedImage">
+            <svg id="published-plan" class="plan" role="img" aria-label="Standardised restaurant floor plan" data-i18n-aria-label="map.publishedPlan" hidden></svg>
+            <div class="markers" id="customer-markers"></div>
+          </div>
+          <div class="seat-options" id="staff-seats" hidden></div>
+        </div>
+        <div class="booking-options">
+          <div class="controls stacked">
+            <label><span data-i18n="field.date">Date</span> <input type="date" id="date"></label>
+            <label><span data-i18n="field.time">Time</span> <select id="slot"></select></label>
+            <label><span data-i18n="field.party">Party size</span> <input type="number" id="party-size" min="1" max="20" step="1" value="2"></label>
+            <label id="customer-credential"><span data-i18n="field.customerToken">Customer token</span> <input type="password" id="customer-token" autocomplete="off"></label>
+            <label id="staff-credential" hidden><span data-i18n="field.staffToken">Staff token</span> <input type="password" id="staff-token" autocomplete="off"></label>
+            <button id="refresh" type="button" data-i18n="booking.refresh">Refresh availability</button>
+          </div>
+          <p id="booking-status" role="status"></p>
+          <p class="legend"><span class="swatch kind-table"></span> <span data-i18n="legend.table">Table (capacity)</span> <span class="swatch kind-bar"></span> <span data-i18n="legend.bar">Bar seat</span></p>
+          <button id="book" type="button" disabled>Book selected table</button>
+          <h2 data-i18n="booking.reservations">Reservations in this browser</h2>
+          <ul id="reservations"></ul>
+        </div>
+      </div>
+    </section>
+    <section id="editor" hidden>
+      <div class="editor-head">
+        <h1 data-i18n="nav.editor">Floor plan editor</h1>
+        <div class="controls compact">
+          <label id="admin-credential"><span data-i18n="field.adminToken">Administrator token</span> <input type="password" id="admin-token" autocomplete="off"></label>
+          <button id="load-draft" class="sm secondary" type="button">Open editor</button>
+        </div>
+      </div>
+      <p id="editor-status" class="editor-status" role="status"></p>
+      <div id="tools" hidden>
+        <div class="toolbar">
+          <div class="tool-group">
+            <span class="group-title" data-i18n="group.drawing">Drawing</span>
+            <div class="tool-row">
+              <input id="image-file" type="file" accept="image/png,image/jpeg" aria-label="Floor plan image" data-i18n-aria-label="editor.imageFile">
+              <button id="apply-image" class="sm" type="button" data-i18n="editor.apply">Upload</button>
+            </div>
+          </div>
+          <div class="tool-group">
+            <span class="group-title" data-i18n="group.ai">AI</span>
+            <div class="tool-row"><button id="suggest-seats" class="sm" type="button" data-i18n="editor.aiMapping">AI mapping</button></div>
+          </div>
+          <div class="tool-group">
+            <span class="group-title" data-i18n="group.edit">Edit</span>
+            <div class="tool-row"><button id="undo" class="sm secondary" type="button" disabled title="Nothing to undo" data-i18n="editor.undo">Undo</button></div>
+          </div>
+          <div class="tool-group">
+            <span class="group-title" data-i18n="group.view">View</span>
+            <div class="tool-row">
+              <button id="toggle-markers" class="sm secondary" type="button" aria-pressed="false" title="Shortcut: H" data-i18n-title="editor.markersShortcut">Hide markers</button>
+              <div class="view-toggle sm" role="group" aria-label="Editor map size" data-i18n-aria-label="editor.sizeAria">
+                <button id="editor-size-fit" class="sm" type="button" aria-pressed="true" data-i18n="editor.fit">Fit to screen</button>
+                <button id="editor-size-compact" class="sm" type="button" aria-pressed="false" data-i18n="editor.compact">Compact</button>
+              </div>
+              <label class="inline-check"><input type="checkbox" id="editor-plan-toggle"> <span data-i18n="editor.planPreview">Standard plan preview</span></label>
+            </div>
+          </div>
+        </div>
+        <p id="ai-progress" class="ai-progress" role="status" aria-live="polite" hidden></p>
+        <details class="drawing-tip">
+          <summary data-i18n="tips.summary">Drawing tips for AI mapping</summary>
+          <p data-i18n="tips.body">Draw tables as rectangles, or as circles with an X inside, and bars as long rectangles. Draw seats as small circles around a table or along a bar counter. Chairs without a table, such as a waiting area along a wall, are ignored. Other drawings work too; shapes the AI is unsure about are marked “?” for you to decide.</p>
+        </details>
+        <div class="editor-grid">
+          <div class="map" id="editor-map" hidden>
+            <img id="draft-image" alt="Draft restaurant floor plan" data-i18n-alt="editor.draftImage" draggable="false">
+            <svg id="draft-outline" class="outline-overlay" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="markers" id="draft-markers"></div>
+          </div>
+          <div class="map plan-mode" id="editor-plan" hidden>
+            <img id="editor-plan-image" alt="" draggable="false">
+            <svg id="editor-plan-svg" class="plan" role="img" aria-label="Standardised preview of the draft" data-i18n-aria-label="editor.planAria"></svg>
+            <div class="markers" id="editor-plan-labels"></div>
+          </div>
+          <aside class="side-panel" aria-label="Items and editing" data-i18n-aria-label="editor.sidePanel">
+            <fieldset id="suggestion-review" class="panel-card suggestions" hidden>
+              <legend id="suggestion-title">AI suggestions</legend>
+              <div id="suggestion-list"></div>
+              <div class="panel-row">
+                <button id="accept-suggestions" class="sm" type="button" data-i18n="suggestions.add">Add selected</button>
+                <button id="discard-suggestions" class="sm secondary" type="button" data-i18n="suggestions.dismiss">Dismiss</button>
+              </div>
+            </fieldset>
+            <section class="panel-card">
+              <h2 data-i18n="add.title">Add item</h2>
+              <div class="panel-row">
+                <select id="seat-picker" aria-label="Item to add" data-i18n-aria-label="add.pickerAria"></select>
+                <button id="add-center" class="sm secondary" type="button" data-i18n="add.center">Place at center</button>
+              </div>
+              <p class="hint" data-i18n="add.hint">Pick an item, then click the map to place it. Drag markers to move them.</p>
+            </section>
+            <section class="panel-card">
+              <h2><span data-i18n="items.title">Items</span> <span id="items-count" class="count"></span></h2>
+              <ul id="marker-list" class="item-list"></ul>
+              <div class="panel-row extras">
+                <button id="remove-outline" class="sm secondary danger" type="button" data-i18n="items.removeOutline" hidden>Remove room outline</button>
+                <button id="remove-doors" class="sm secondary danger" type="button" data-i18n="items.removeDoors" hidden>Remove doors</button>
+              </div>
+            </section>
+            <section id="marker-controls" class="panel-card field-grid" hidden>
+              <h2 class="span-2" data-i18n="item.selected">Selected item</h2>
+              <label class="span-2"><span data-i18n="item.label">Label</span> <input id="marker-label" maxlength="60"></label>
+              <label><span data-i18n="item.type">Type</span> <select id="marker-kind"><option value="table" data-i18n="kind.table">Table</option><option value="bar" data-i18n="kind.bar">Bar seat</option></select></label>
+              <label><span data-i18n="item.capacity">Capacity</span> <input id="marker-capacity" type="number" min="1" max="8" step="1"></label>
+              <label id="marker-shape-field"><span data-i18n="item.shape">Shape</span> <select id="marker-shape"><option value="rect" data-i18n="shape.rect">Rectangle</option><option value="round" data-i18n="shape.round">Round</option></select></label>
+              <label id="marker-bar-field"><span data-i18n="item.barNumber">Bar number</span> <input id="marker-bar" type="number" min="1" max="20" step="1"></label>
+              <label>X (%) <input id="marker-x" type="number" min="0" max="100" step="any"></label>
+              <label>Y (%) <input id="marker-y" type="number" min="0" max="100" step="any"></label>
+              <button id="remove-marker" class="sm secondary danger span-2" type="button" data-i18n="item.remove">Remove this item</button>
+            </section>
+            <section id="door-controls" class="panel-card field-grid" hidden>
+              <h2 class="span-2" data-i18n="door.selected">Selected door</h2>
+              <label><span data-i18n="item.type">Type</span> <select id="door-kind"><option value="single-LH" data-i18n="door.singleLH">Single, LH</option><option value="single-RH" data-i18n="door.singleRH">Single, RH</option><option value="double" data-i18n="door.double">Double</option><option value="sliding" data-i18n="door.sliding">Sliding</option></select></label>
+              <p class="hint span-2" data-i18n="door.handHint">LH / RH: stand outside the room, facing the door as it swings away from you. Hinges on your left = LH, on your right = RH. The dot on the drawing marks the hinge.</p>
+              <label><span data-i18n="door.width">Width (% of image)</span> <input id="door-width" type="number" min="1" max="30" step="0.5"></label>
+              <label class="span-2"><span data-i18n="item.label">Label</span> <input id="door-label" maxlength="60" placeholder="e.g. Entrance" data-i18n-placeholder="door.labelPlaceholder"></label>
+              <button id="remove-door" class="sm secondary danger span-2" type="button" data-i18n="door.remove">Remove this door</button>
+            </section>
+            <div class="panel-actions">
+              <button id="save-draft" class="sm" type="button" data-i18n="editor.save">Save draft</button>
+              <button id="publish" class="sm" type="button" data-i18n="editor.publish">Publish saved draft</button>
+            </div>
+          </aside>
+        </div>
+        <details id="map-json-panel" class="map-json">
+          <summary data-i18n="json.summary">Map as AI example JSON</summary>
+          <p data-i18n="json.body">This is the current map, including unsaved edits, in the exact format the AI returns. A drawing together with this JSON, once the map is correct, is one few-shot example for teaching the AI. Chair positions are generated evenly around each table from its capacity.</p>
+          <textarea id="map-json" readonly rows="16" spellcheck="false" aria-label="Current map as AI example JSON" data-i18n-aria-label="json.aria"></textarea>
+          <div class="controls"><button id="copy-map-json" class="sm secondary" type="button" data-i18n="json.copy">Copy JSON</button><span id="map-json-status" role="status"></span></div>
+        </details>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
